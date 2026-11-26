@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Parkster test">
 <meta name="theme-color" content="#EAF1F6">
 <title>Parkster – More menu test prototype</title>
@@ -1311,11 +1311,17 @@ html.fluid #stage nav{bottom:max(20px, env(safe-area-inset-bottom)) !important}
     if(!document.documentElement.classList.contains('fluid'))return;
     var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden';
     document.body.appendChild(p);var st=p.offsetHeight;p.remove();
-    var d=Math.max(0,st-28);if(!d)return;
-    document.querySelectorAll('.screen > div > *').forEach(function(el){
+    var d=st>0?Math.max(0,st-28):-20;
+    document.querySelectorAll('.screen [style*="position: fixed"]').forEach(function(el){
       var s=el.style;
-      if(s.position==='absolute'&&/px$/.test(s.top)){var t=parseFloat(s.top);if(t>0&&t<=120)s.top=(t+d)+'px';}
-      if(s.overflowY==='auto'){s.paddingTop=(parseFloat(getComputedStyle(el).paddingTop)+d)+'px';}
+      if(/px$/.test(s.top)){var t=parseFloat(s.top);if(t>0&&t<=120)s.top=Math.max(8,t+d)+'px';}
+      if(/px$/.test(s.left)&&/px$/.test(s.width)){var l=parseFloat(s.left),w=parseFloat(s.width);if(l>195){s.right=(390-l-w)+'px';s.left='auto';}}
+    });
+    document.querySelectorAll('.screen > div > *').forEach(function(el){
+      if(el.style.overflowY==='auto'){Array.prototype.forEach.call(el.children,function(c){var cs=c.style;if(cs.position==='absolute'&&/px$/.test(cs.top)){var ct=parseFloat(cs.top);if(ct>0&&ct<=120)cs.top=Math.max(8,ct+d)+'px';}});}
+      var s=el.style;
+      if(s.position==='absolute'&&/px$/.test(s.top)){var t=parseFloat(s.top);if(t>0&&t<=120)s.top=Math.max(8,t+d)+'px';}
+      if(s.overflowY==='auto'){s.paddingTop=Math.max(8,parseFloat(getComputedStyle(el).paddingTop)+d)+'px';}
     });
   })();
   window.addEventListener('hashchange',show);
