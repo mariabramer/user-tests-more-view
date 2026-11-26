@@ -19,7 +19,8 @@ html,body{margin:0;height:100%;background:#EAF1F6;overflow:hidden;-webkit-text-s
 a{color:#2D7B44}
 [hidden]{display:none !important}
 @media (min-width:600px){#stage{box-shadow:0 20px 60px rgba(34,42,47,.18);border-radius:28px;overflow:hidden}}
-html.fluid #stage{left:0;top:0;right:0;bottom:0;width:auto;height:auto;transform:none !important;box-shadow:none;border-radius:0;overflow:hidden}
+html.fluid,html.fluid body{height:100vh;height:100lvh}
+html.fluid #stage{left:0;top:0;right:0;bottom:auto;width:auto;height:100vh;height:100lvh;transform:none !important;box-shadow:none;border-radius:0;overflow:hidden}
 html.fluid .screen.active{height:100%}
 html.fluid .screen > div{width:100% !important;height:100% !important}
 html.fluid #stage [style*="height: 844px"]{height:100% !important}
@@ -1305,6 +1306,18 @@ html.fluid #stage nav{bottom:max(20px, env(safe-area-inset-bottom)) !important}
     el.classList.add('active');
     el.querySelectorAll('[style*="overflow-y: auto"]').forEach(function(sc){sc.scrollTop=0;});
   }
+  // keep top bars and headings clear of the iPhone status bar
+  (function(){
+    if(!document.documentElement.classList.contains('fluid'))return;
+    var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden';
+    document.body.appendChild(p);var st=p.offsetHeight;p.remove();
+    var d=Math.max(0,st-28);if(!d)return;
+    document.querySelectorAll('.screen > div > *').forEach(function(el){
+      var s=el.style;
+      if(s.position==='absolute'&&/px$/.test(s.top)){var t=parseFloat(s.top);if(t>0&&t<=120)s.top=(t+d)+'px';}
+      if(s.overflowY==='auto'){s.paddingTop=(parseFloat(getComputedStyle(el).paddingTop)+d)+'px';}
+    });
+  })();
   window.addEventListener('hashchange',show);
   if(window.navigator.standalone){location.hash='#index';}
   show();
